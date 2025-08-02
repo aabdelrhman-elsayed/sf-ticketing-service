@@ -1,0 +1,4 @@
+{
+  "FifoQueue": "true",
+  "KmsMasterKeyId": "alias/aws/sqs"
+}

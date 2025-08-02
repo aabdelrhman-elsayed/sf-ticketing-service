@@ -1,0 +1,30 @@
+name: Build Test Pull Request
+
+on:
+  push:
+    branches-ignore:
+      - 'master'
+      - 'staging'
+jobs:
+  test:
+    name:  Testing (Unit, Integration Test)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Application
+        uses: actions/checkout@v2
+
+      - name: Checkout WorkMotion Actions
+        uses: actions/checkout@v2
+        with:
+          repository: workmotion/github-actions
+          path: .github/actions
+          ssh-key: ${{ secrets.CUSTOM_ACTIONS_SSH_KEY }}
+
+      - name: Build and Test
+        uses: ./.github/actions/build-java
+        with:
+          artifactory_username: ${{ secrets.ARTIFACTORY_USERNAME }}
+          artifactory_password: ${{ secrets.ARTIFACTORY_PASSWORD }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          sonar_token: ${{ secrets.SONAR_TOKEN }}

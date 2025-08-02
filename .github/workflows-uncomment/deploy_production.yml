@@ -1,0 +1,49 @@
+name: Deployment Production
+
+on:
+  release:
+    types: [ published ]
+
+  workflow_dispatch:
+
+env:
+  service: "<<service>>"
+  environment: "prod"
+
+jobs:
+  deploy:
+    name: Deploy to Fargate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Application
+        uses: actions/checkout@v2
+
+      - name: Checkout WorkMotion Actions
+        uses: actions/checkout@v2
+        with:
+          repository: workmotion/github-actions
+          path: .github/actions
+          ssh-key: ${{ secrets.CUSTOM_ACTIONS_SSH_KEY }}
+
+      - name: AWS Fargate Deploy
+        uses: ./.github/actions/aws-fargate-deploy
+        timeout-minutes: 15
+        with:
+          service: ${{ env.service }}
+          environment: ${{ env.environment }}
+          commit_hash: ${{ github.sha }}
+          aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          deploy_slack_webhook: ${{ secrets.BACKEND_SLACK_WEBHOOK }}
+
+      - name: Release Notification
+        if: always()
+        uses: rtCamp/action-slack-notify@v2
+        env:
+          SLACK_COLOR: ${{ job.status }}
+          SLACK_ICON: https://avatars.githubusercontent.com/u/73558134?s=200&v=4
+          SLACK_USERNAME: '${{ github.repository }}'
+          SLACK_WEBHOOK: '${{ secrets.SLACK_RELEASE_WEBHOOK }}'
+          SLACK_FOOTER: '${{ github.event.release.name }}'
+          SLACK_MESSAGE: '${{ github.event.release.body }}'

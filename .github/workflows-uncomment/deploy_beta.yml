@@ -1,0 +1,53 @@
+name: Deployment Beta
+
+on:
+  push:
+    branches: [ master ]
+
+  workflow_dispatch:
+
+env:
+  service: "<<service>>"
+  environment: "beta"
+
+jobs:
+  build-test:
+    name:  Build -> Test -> Push to ECR -> Deploy to Fargate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Application
+        uses: actions/checkout@v2
+
+      - name: Checkout WorkMotion Actions
+        uses: actions/checkout@v2
+        with:
+          repository: workmotion/github-actions
+          path: .github/actions
+          ssh-key: ${{ secrets.CUSTOM_ACTIONS_SSH_KEY }}
+
+      - name: Build and Test
+        uses: ./.github/actions/build-java
+        with:
+          artifactory_username: ${{ secrets.ARTIFACTORY_USERNAME }}
+          artifactory_password: ${{ secrets.ARTIFACTORY_PASSWORD }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: AWS ECR Upload Image
+        uses: ./.github/actions/aws-ecr-upload-image
+        with:
+          service: ${{ env.service }}
+          commit_hash: ${{ github.sha }}
+          aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
+      - name: AWS Fargate Deploy
+        uses: ./.github/actions/aws-fargate-deploy
+        timeout-minutes: 15
+        with:
+          service: ${{ env.service }}
+          environment: ${{ env.environment }}
+          commit_hash: ${{ github.sha }}
+          aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          deploy_slack_webhook: ${{ secrets.BACKEND_SLACK_WEBHOOK }}

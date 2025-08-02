@@ -1,0 +1,4 @@
+* @workmotion/backend
+
+# Contract needs approval from Frontend AND Backend
+service-api-contract/src/main/resources/openapi/schema/openapi.yaml @workmotion/backend @workmotion/frontend

@@ -1,0 +1,5 @@
+{
+  "FifoQueue": "true",
+  "KmsMasterKeyId": "alias/aws/sqs",
+  "ReceiveMessageWaitTimeSeconds": "1"
+}

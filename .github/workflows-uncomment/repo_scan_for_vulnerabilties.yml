@@ -1,0 +1,67 @@
+name: Repository Scanning for Vulnerabilities and Secrets
+
+on:
+  push:
+    branches:
+      - "master"
+
+  workflow_dispatch:
+
+jobs:
+  repo-scan:
+    name: Vulnerability Scanning
+    runs-on: "ubuntu-self-hosted"
+    defaults:
+      run:
+        shell: bash -ieo pipefail {0}
+
+    steps:
+      - name: Checkout Application
+        uses: actions/checkout@v3
+
+      - name: Checkout WorkMotion Actions
+        uses: actions/checkout@v3
+        with:
+          repository: workmotion/github-actions
+          path: .github/actions
+          ssh-key: ${{ secrets.CUSTOM_ACTIONS_SSH_KEY }}
+
+      - name: Scan for vulnerabilities
+        id: vuln-scan
+        uses: ./.github/actions/vulnerability-management/actions/repo_scan
+        with:
+          db_host: ${{ secrets.TEST_AUTOMATION_PGSQL_HOST }}
+          db_user: ${{ secrets.TEST_AUTOMATION_PGSQL_USER }}
+          db_password: ${{ secrets.TEST_AUTOMATION_PGSQL_PASSWORD }}
+          db_name: ${{ secrets.TEST_AUTOMATION_PGSQL_DATABASE }}
+    outputs:
+      repo_scan_time: ${{ steps.vuln-scan.outputs.repo_scan_time }}
+
+  secrets-scan:
+    name: Secrets Scanning
+    needs: repo-scan
+    runs-on: "ubuntu-self-hosted"
+    defaults:
+      run:
+        shell: bash -ieo pipefail {0}
+    steps:
+      - name: Checkout Application
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+
+      - name: Checkout WorkMotion Actions
+        uses: actions/checkout@v3
+        with:
+          repository: workmotion/github-actions
+          path: .github/actions
+          ssh-key: ${{ secrets.CUSTOM_ACTIONS_SSH_KEY }}
+
+      - name: Scan for secrets
+        uses: ./.github/actions/vulnerability-management/actions/secrets_scan
+        with:
+          db_host: ${{ secrets.TEST_AUTOMATION_PGSQL_HOST }}
+          db_user: ${{ secrets.TEST_AUTOMATION_PGSQL_USER }}
+          db_password: ${{ secrets.TEST_AUTOMATION_PGSQL_PASSWORD }}
+          db_name: ${{ secrets.TEST_AUTOMATION_PGSQL_DATABASE }}
+          repo_scan_time: ${{ needs.repo-scan.outputs.repo_scan_time }}

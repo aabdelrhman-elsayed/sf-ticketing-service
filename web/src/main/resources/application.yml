@@ -1,0 +1,242 @@
+aws:
+  accessKey:
+  secretKey:
+  region: eu-central-1
+
+logging:
+  level:
+    com.launchdarkly.sdk.server.LDClient.Evaluation: ERROR
+  pattern:
+    console: ${CONSOLE_LOG_PATTERN:%clr(%d{${LOG_DATEFORMAT_PATTERN:yyyy-MM-dd HH:mm:ss.SSS}}){faint} %clr(${LOG_LEVEL_PATTERN:%5p}) %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m {%X} %n${LOG_EXCEPTION_CONVERSION_WORD:%wEx}}
+
+file-manager:
+  s3:
+    region: eu-central-1
+    localEndpointUrl: http://localhost:4566
+    publicBucket: workmotion-public
+    privateBucket: workmotion-private
+    preSignedUrlDurationInHours: 1
+
+
+# Uncomment if message bus needed
+message-bus:
+  sqs:
+    region: eu-central-1
+    localEndpointUrl: http://localhost:4566
+    consumer:
+      enabled: true
+      pollingFixedDelayMilliseconds: 1000
+      waitTimeSeconds: 5
+      maxNumberOfMessages: 10
+    queues:
+
+workmotion:
+  frontend:
+    allowedOrigins:
+      - 'http://localhost:3000'
+    signupPageUrl: 'http://localhost:3000/welcome/'
+    resetPasswordPageUrl: 'http://localhost:3000/reset-password/'
+    baseUrl: ${REDIRECT_URL}
+
+# We can always override these values by providing env/sys variables
+# in this form OKTA_AUTH2_ISSUER, OKTA_AUTH2_CLIENTID, OKTA_AUTH2_SCOPES
+okta:
+  oauth2:
+    issuer: https://login-beta.workmotion.com/oauth2/default
+    clientId: 0oaei3cbwXLB1saTq5d6
+    scopes:
+      - profile
+      - email
+      - openid
+  redirectUrl: 'http://localhost:3000'
+
+# Default profile
+spring:
+  application:
+    name: <service_name>
+  jackson:
+    default-property-inclusion: NON_NULL
+# Uncomment if flyway needed
+#  flyway:
+#    baselineOnMigrate: true
+#    table: <service_name>_flyway_history
+  profiles:
+    active: local
+  jpa:
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+internal-api:
+  employee-api-base-url: ${EMPLOYEE_API_BASE_URL:http://localhost:8080}
+  onboarding-api-base-url: ${ONBOARDING_API_BASE_URL:http://localhost:8080}
+  company-api-base-url: ${COMPANY_API_BASE_URL:http://localhost:8080}
+
+  credentials:
+    user: workmotion
+    password: ${INTERNAL_API_PASSWORD:workmotion}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: prometheus,health,info,metric
+  metrics:
+    tags:
+      service_name: ${spring.application.name}
+      environment: ${spring.profiles.active}
+    distribution:
+      percentiles:
+        http.server.requests: 0.5,0.9,0.99
+        hikaricp.connections.usage: 0.5,0.9,0.99
+        hikaricp.connections.acquire: 0.5,0.9,0.99
+        hikaricp.connections.creation: 0.5,0.9,0.99
+
+---
+# Uncomment if postgres needed
+spring:
+#  jpa:
+#    hibernate:
+#      ddl-auto: validate
+#  datasource:
+#    hikari:
+#      maximum-pool-size: 2
+#    url: jdbc:postgresql://localhost:5432/workmotion
+#    username: workmotion
+#    password: workmotion
+  config:
+    activate:
+      on-profile: local
+
+---
+spring:
+#  Uncomment if postgres needed
+#  jpa:
+#    hibernate:
+#      ddl-auto: validate
+#    properties:
+#      javax:
+#        persistence:
+#          validation:
+#            mode: none
+#  datasource:
+#    url: ${RDS_URL}
+#    username: workmotion
+#    password: ${RDS_PASSWORD}
+  config:
+    activate:
+      on-profile: qa
+workmotion:
+  frontend:
+    allowedOrigins:
+      - 'http://localhost:3000'
+      - 'https://beta.workmotion.com'
+      - 'https://qa.workmotion.com'
+      - 'https://platform.workmotion.com'
+    signupPageUrl: ${SIGN_UP_URL}
+    resetPasswordPageUrl: ${RESET_PASSWORD_URL}
+    baseUrl: ${REDIRECT_URL}
+
+okta:
+  oauth2:
+    issuer: ${OKTA_AUTHORIZATION_SERVER}
+    clientId: ${OKTA_CLIENT_CLIENTID}
+    scopes:
+      - profile
+      - email
+      - openid
+  redirectUrl: ${REDIRECT_URL}
+
+launchdarkly:
+  sdk-key: ${LD_SDK_KEY}
+
+---
+spring:
+#  Uncomment if postgres needed
+#  jpa:
+#    hibernate:
+#      ddl-auto: validate
+#    properties:
+#      javax:
+#        persistence:
+#          validation:
+#            mode: none
+#  datasource:
+#    url: ${RDS_URL}
+#    username: workmotion
+#    password: ${RDS_PASSWORD}
+  config:
+    activate:
+      on-profile: beta
+
+workmotion:
+  frontend:
+    allowedOrigins:
+      - 'http://localhost:3000'
+      - 'https://beta.workmotion.com'
+      - 'https://qa.workmotion.com'
+      - 'https://platform.workmotion.com'
+    signupPageUrl: ${SIGN_UP_URL}
+    resetPasswordPageUrl: ${RESET_PASSWORD_URL}
+    baseUrl: ${REDIRECT_URL}
+
+okta:
+  oauth2:
+    issuer: ${OKTA_AUTHORIZATION_SERVER}
+    clientId: ${OKTA_CLIENT_CLIENTID}
+    scopes:
+      - profile
+      - email
+      - openid
+  redirectUrl: ${REDIRECT_URL}
+
+launchdarkly:
+  sdk-key: ${LD_SDK_KEY}
+
+
+---
+config:
+  activate:
+    on-profile: prod
+spring:
+#  uncomment if postgres needed
+#  jpa:
+#    hibernate:
+#      ddl-auto: validate
+#    properties:
+#      javax:
+#        persistence:
+#          validation:
+#            mode: none
+#  datasource:
+#    url: ${RDS_URL}
+#    username: workmotion
+#    password: ${RDS_PASSWORD}
+  config:
+    activate:
+      on-profile: prod
+workmotion:
+  frontend:
+    allowedOrigins:
+      - 'http://localhost:3000'
+      - 'https://beta.workmotion.com'
+      - 'https://qa.workmotion.com'
+      - 'https://platform.workmotion.com'
+    signupPageUrl: ${SIGN_UP_URL}
+    resetPasswordPageUrl: ${RESET_PASSWORD_URL}
+    baseUrl: ${REDIRECT_URL}
+
+okta:
+  oauth2:
+    issuer: ${OKTA_AUTHORIZATION_SERVER}
+    clientId: ${OKTA_CLIENT_CLIENTID}
+    scopes:
+      - profile
+      - email
+      - openid
+  redirectUrl: ${REDIRECT_URL}
+
+launchdarkly:
+  sdk-key: ${LD_SDK_KEY}

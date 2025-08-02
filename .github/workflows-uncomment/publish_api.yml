@@ -1,0 +1,30 @@
+name: Publish API
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - '**/openapi.yaml'
+
+jobs:
+  publish:
+    name: Publish API
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Application
+        uses: actions/checkout@v2
+
+      - name: Checkout WorkMotion Actions
+        uses: actions/checkout@v2
+        with:
+          repository: workmotion/github-actions
+          path: .github/actions
+          ssh-key: ${{ secrets.CUSTOM_ACTIONS_SSH_KEY }}
+
+      - uses: ./.github/actions/swaggerhub
+        with:
+          file: "./<<service>>-api-contract/src/main/resources/openapi/schema/openapi.yaml"
+          name: "<<service>>API"
+          version: v2.0.${{ github.run_number }}
+          apikey: ${{ secrets.SWAGGERHUB_APIKEY }}

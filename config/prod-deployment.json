@@ -1,0 +1,137 @@
+{
+  "containerDefinitions": [
+    {
+      "name": ""<<service>>"",
+      "image": "455456564602.dkr.ecr.eu-central-1.amazonaws.com/prod-backend-"<<service>>":latest",
+      "cpu": 1024,
+      "memory": 2048,
+      "portMappings": [
+        {
+          "containerPort": 8080,
+          "hostPort": 8080,
+          "protocol": "tcp"
+        }
+      ],
+      "essential": true,
+      "environment": [
+        {
+          "name": "ENVIRONMENT",
+          "value": "Prod"
+        },
+        {
+          "name": "ONBOARDING_API_BASE_URL",
+          "value": "http://onboarding-api.prod.workmotion.com:8080"
+        },
+        {
+          "name": "STAGE_NAME",
+          "value": "Prod"
+        },
+        {
+          "name": "TRUST_STORE_PATH",
+          "value": "/app/rds-truststore.jks"
+        }
+      ],
+      "mountPoints": [],
+      "volumesFrom": [],
+      "secrets": [
+        {
+          "valueFrom": "arn:aws:ssm:eu-central-1:455456564602:parameter/prod/backend/LD_SDK_KEY",
+          "name": "LD_SDK_KEY"
+        },
+        {
+          "valueFrom": "arn:aws:ssm:eu-central-1:455456564602:parameter/prod/backend/OKTA_AUTHORIZATION_SERVER",
+          "name": "OKTA_AUTHORIZATION_SERVER"
+        },
+        {
+          "valueFrom": "arn:aws:ssm:eu-central-1:455456564602:parameter/prod/backend/OKTA_CLIENT_ORGURL",
+          "name": "OKTA_CLIENT_ORGURL"
+        },
+        {
+          "valueFrom": "arn:aws:ssm:eu-central-1:455456564602:parameter/prod/backend/OKTA_CLIENT_CLIENTID",
+          "name": "OKTA_CLIENT_CLIENTID"
+        },
+        {
+          "valueFrom": "arn:aws:ssm:eu-central-1:455456564602:parameter/prod/backend/OKTA_CLIENT_TOKEN",
+          "name": "OKTA_CLIENT_TOKEN"
+        },
+        {
+          "valueFrom": "arn:aws:ssm:eu-central-1:455456564602:parameter/prod/backend/TRUST_STORE_PASSWORD",
+          "name": "TRUST_STORE_PASSWORD"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awsfirelens",
+        "secretOptions": [
+          {
+            "valueFrom": "arn:aws:ssm:eu-central-1:455456564602:parameter/logs/loki_password",
+            "name": "http_passwd"
+          },
+          {
+            "valueFrom": "arn:aws:ssm:eu-central-1:455456564602:parameter/logs/loki_user",
+            "name": "http_user"
+          }
+        ],
+        "options": {
+          "drop_single_key": "true",
+          "remove_keys": "container_id,container_name,source,level",
+          "label_keys": "$container_name,$container_id,$source,$level",
+          "port": "443",
+          "host": "logs-prod-eu-west-0.grafana.net",
+          "tls": "on",
+          "line_format": "key_value",
+          "Name": "loki",
+          "labels": "service_name="<<service>>"-service, environment=prod, cluster=prod-ecs-cluster"
+        }
+      },
+      "dependsOn": [
+        {
+          "containerName": "log_router",
+          "condition": "START"
+        }
+      ]
+    },
+    {
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "firelens-container",
+          "awslogs-region": "eu-central-1",
+          "awslogs-create-group": "true",
+          "awslogs-stream-prefix": "firelens-"<<service>>""
+        }
+      },
+      "environment": [
+        {
+          "name": "SERVICE",
+          "value": "prod-backend-"<<service>>""
+        },
+        {
+          "name": "REGION",
+          "value": "eu-central-1"
+        }
+      ],
+      "image": "455456564602.dkr.ecr.eu-central-1.amazonaws.com/fluentbit-custom:2.23.3",
+      "firelensConfiguration": {
+        "type": "fluentbit",
+        "options": {
+          "config-file-type": "file",
+          "enable-ecs-log-metadata": "true",
+          "config-file-value": "/extra.conf"
+        }
+      },
+      "name": "log_router",
+      "memoryReservation": 100
+    }
+  ],
+  "family": "prod-backend-"<<service>>"-task",
+  "taskRoleArn": "arn:aws:iam::455456564602:role/prod-backend-task-role",
+  "executionRoleArn": "arn:aws:iam::455456564602:role/prod-backend-execution-role",
+  "networkMode": "awsvpc",
+  "volumes": [],
+  "placementConstraints": [],
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
+  "cpu": "1024",
+  "memory": "2048"
+}

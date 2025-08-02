@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.workmotion</groupId>
+    <artifactId>service-parent</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <properties>
+        <service.name>service</service.name>
+        <java.version>17</java.version>
+        <maven.compiler.source>${java.version}</maven.compiler.source>
+        <maven.compiler.target>${java.version}</maven.compiler.target>
+        <project.encoding>UTF-8</project.encoding>
+        <project.build.sourceEncoding>${project.encoding}</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>${project.encoding}</project.reporting.outputEncoding>
+
+        <!-- Plugin versioning -->
+        <org.apache.maven.plugins.deploy.version>2.8.2</org.apache.maven.plugins.deploy.version>
+        <org.apache.maven.plugins.source.version>3.0.1</org.apache.maven.plugins.source.version>
+        <org.apache.maven.plugins.compiler.version>3.8.0</org.apache.maven.plugins.compiler.version>
+        <org.apache.maven.plugins.javadoc.version>3.0.1</org.apache.maven.plugins.javadoc.version>
+        <org.apache.maven.plugins.jar.version>3.1.0</org.apache.maven.plugins.jar.version>
+        <org.springframework.boot.maven.plugin.version>${org.springframework.boot.spring-boot-dependencies.version}
+        </org.springframework.boot.maven.plugin.version>
+        <org.openapi.generator.maven.plugin.version>5.1.0</org.openapi.generator.maven.plugin.version>
+
+        <!-- client dependencies -->
+        <io.swagger.version>1.5.4</io.swagger.version>
+        <com.fasterxml.jackson.version>2.9.6</com.fasterxml.jackson.version>
+
+        <org.openapitools.version>3.2.1</org.openapitools.version>
+        <spotless.version>2.19.2</spotless.version>
+        <org.testcontainers.version>1.16.2</org.testcontainers.version>
+        <org.projectlombok.lombok.version>[1.18.21,1.19.0)</org.projectlombok.lombok.version>
+        <org.springframework.boot.spring-boot-dependencies.version>2.4.4</org.springframework.boot.spring-boot-dependencies.version>
+        <org.springframework.spring-web.version>5.3.3</org.springframework.spring-web.version>
+        <org.springframework.statemachine.version>2.4.0</org.springframework.statemachine.version>
+
+        <io.jsonwebtoken.version>0.11.2</io.jsonwebtoken.version>
+        <io.springfox.version>2.9.2</io.springfox.version>
+        <org.bouncycastle.bcpkix.jdk15on.version>1.64</org.bouncycastle.bcpkix.jdk15on.version>
+        <com.squareup.okhttp3.okhttp.version>3.14.5</com.squareup.okhttp3.okhttp.version>
+        <org.slf4j.slf4j-log4j12.version>1.6.1</org.slf4j.slf4j-log4j12.version>
+        <antlr.version>4.8-1</antlr.version>
+        <launchdarkly.version>5.3.0</launchdarkly.version>
+
+        <!-- Versioning: Test dependencies -->
+        <junit.version>4.12</junit.version>
+        <org.mockito.version>2.21.0</org.mockito.version>
+        <uk.co.jemos.podam.version>7.2.0.RELEASE</uk.co.jemos.podam.version>
+
+        <org.modelmapper.version>[2.4.5,2.5.0)</org.modelmapper.version>
+        <org.apache.commons.commons-collections4.version>4.4</org.apache.commons.commons-collections4.version>
+        <okta.spring.version>2.0.0</okta.spring.version>
+        <javax.mail.version>1.4.5</javax.mail.version>
+        <aws.java.sdk>1.11.974</aws.java.sdk>
+
+        <sonar.projectKey>workmotion_${service.name}</sonar.projectKey>
+        <sonar.organization>workmotion</sonar.organization>
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+        <sonar.moduleKey>${artifactId}</sonar.moduleKey>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.modelmapper</groupId>
+            <artifactId>modelmapper</artifactId>
+            <version>${org.modelmapper.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-collections4</artifactId>
+            <version>${org.apache.commons.commons-collections4.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${org.projectlombok.lombok.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+    </dependencies>
+    <repositories>
+        <repository>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
+            <id>workmotion</id>
+            <name>workmotion</name>
+            <url>https://workmotion.jfrog.io/artifactory/default-maven-local</url>
+        </repository>
+    </repositories>
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${org.springframework.boot.maven.plugin.version}</version>
+                    <executions>
+                        <execution>
+                            <goals>
+                                <goal>build-info</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${org.apache.maven.plugins.compiler.version}</version>
+                    <configuration>
+                        <source>${maven.compiler.source}</source>
+                        <target>${maven.compiler.target}</target>
+                        <encoding>${project.build.sourceEncoding}</encoding>
+                    </configuration>
+                </plugin>
+
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-source-plugin</artifactId>
+                    <version>${org.apache.maven.plugins.source.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-javadoc-plugin</artifactId>
+                    <version>${org.apache.maven.plugins.javadoc.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-deploy-plugin</artifactId>
+                    <version>${org.apache.maven.plugins.deploy.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <version>${org.apache.maven.plugins.jar.version}</version>
+                </plugin>
+
+                <plugin>
+                    <groupId>org.openapitools</groupId>
+                    <artifactId>openapi-generator-maven-plugin</artifactId>
+                    <version>${org.openapi.generator.maven.plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>com.diffplug.spotless</groupId>
+                    <artifactId>spotless-maven-plugin</artifactId>
+                    <version>${spotless.version}</version>
+                </plugin>
+
+            </plugins>
+        </pluginManagement>
+        <plugins>
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <configuration>
+                    <formats>
+                        <format>
+                            <!-- define the files to apply to -->
+                            <includes>
+                                <include>*.md</include>
+                                <include>.gitignore</include>
+                                <include>.java</include>
+                            </includes>
+                            <!-- define the steps to apply to those files -->
+                            <trimTrailingWhitespace/>
+                            <endWithNewline/>
+                            <indent>
+                                <tabs>true</tabs>
+                                <spacesPerTab>4</spacesPerTab>
+                            </indent>
+                        </format>
+                    </formats>
+                    <java>
+                        <includes>
+                            <include>src/main/java/**/*.java</include>
+                            <include>src/test/java/**/*.java</include>
+                            <include>src/integration-test/java/**/*.java</include>
+                        </includes>
+                        <googleJavaFormat>
+                            <version>1.13.0</version>
+                            <style>GOOGLE</style>
+                        </googleJavaFormat>
+
+                        <removeUnusedImports />
+
+                        <replaceRegex>
+                            <name>Remove wildcard imports</name>
+                            <searchRegex>import\s+[^\*\s]+\*;(\r\n|\r|\n)</searchRegex>
+                            <replacement>$1</replacement>
+                        </replaceRegex>
+
+                        <replaceRegex>
+                            <name>Remove wildcard static imports</name>
+                            <searchRegex>import\s+static\s+[^\*\s]+\*;(\r\n|\r|\n)</searchRegex>
+                            <replacement>$1</replacement>
+                        </replaceRegex>
+
+                    </java>
+                </configuration>
+                <executions>
+                    <execution>
+                        <!-- Runs in compile phase to fail fast in case of formatting issues.-->
+                        <id>spotless-check</id>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <modules>
+        <module>web</module>
+        <module>service-api-contract</module>
+    </modules>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.workmotion</groupId>
+                <artifactId>feature-flags</artifactId>
+                <version>1.4-RELEASE</version>
+            </dependency>
+            <dependency>
+                <groupId>org.testcontainers</groupId>
+                <artifactId>testcontainers</artifactId>
+                <version>${org.testcontainers.version}</version>
+                <scope>test</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>org.testcontainers</groupId>
+                <artifactId>postgresql</artifactId>
+                <version>${org.testcontainers.version}</version>
+                <scope>test</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>org.testcontainers</groupId>
+                <artifactId>localstack</artifactId>
+                <version>${org.testcontainers.version}</version>
+                <scope>test</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+</project>

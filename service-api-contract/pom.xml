@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>service-parent</artifactId>
+        <groupId>com.workmotion</groupId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId><<service>>-contract-api</artifactId>
+
+    <properties>
+        <openapi.base>${basedir}/src/main/resources/openapi</openapi.base>
+        <openapi.verbose>false</openapi.verbose>
+        <openapi.input.spec>${openapi.base}/schema/openapi.yaml</openapi.input.spec>
+        <openapi.template.directory>${openapi.base}/templates</openapi.template.directory>
+        <openapi.package>com.workmotion.controller</openapi.package>
+        <openapi.package.model>${openapi.package}.dto</openapi.package.model>
+        <openapi.package.api>${openapi.package}</openapi.package.api>
+        <openapi.package.invoker>${openapi.package}.invoker</openapi.package.invoker>
+        <openapi.generator.name>spring</openapi.generator.name>
+        <openapi.library>spring-mvc</openapi.library>
+        <openapi.generate.apis>true</openapi.generate.apis>
+        <openapi.generate.api.tests>false</openapi.generate.api.tests>
+        <openapi.generate.api.documentation>true</openapi.generate.api.documentation>
+        <openapi.generate.models>false</openapi.generate.models>
+        <openapi.generate.model.tests>false</openapi.generate.model.tests>
+        <openapi.generate.model.documentation>false</openapi.generate.model.documentation>
+        <openapi.generate.supportingfiles>false</openapi.generate.supportingfiles>
+        <openapi.generate.dateLibrary>java8</openapi.generate.dateLibrary>
+        <openapi.generate.interfaceOnly>false</openapi.generate.interfaceOnly>
+        <openapi.generate.sourceFolder>src/main/java</openapi.generate.sourceFolder>
+        <openapi.generate.output>src/main/java</openapi.generate.output>
+        <openapi.generate.java8>true</openapi.generate.java8>
+        <openapi.generate.delegatePattern>true</openapi.generate.delegatePattern>
+        <openapi.generate.generateSupportingFiles>true</openapi.generate.generateSupportingFiles>
+        <openapi.generate.sourceFolder>src/main/java</openapi.generate.sourceFolder>
+        <openapi.generate.output>src/main/java</openapi.generate.output>
+        <openapi.generate.templateDirectory>${basedir}/src/main/resources/openapi/templates</openapi.generate.templateDirectory>
+        <io.swagger.version>2.1.7</io.swagger.version>
+        <org.openapitools.version>5.4.0</org.openapitools.version>
+        <jackson-version>2.9.8</jackson-version>
+    </properties>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.openapitools</groupId>
+                    <artifactId>openapi-generator-maven-plugin</artifactId>
+                    <version>${org.openapitools.version}</version>
+                    <executions>
+                        <execution>
+                            <goals>
+                                <goal>generate</goal>
+                            </goals>
+                            <configuration>
+                                <output>${project.build.directory}/generated-sources</output>
+                                <apiPackage>${openapi.package}.handler</apiPackage>
+                                <modelPackage>${openapi.package.model}.model</modelPackage>
+                                <invokerPackage>${openapi.package.invoker}.handler</invokerPackage>
+                                <globalProperties>
+                                    <skipFormModel>false</skipFormModel>
+                                </globalProperties>
+                                <typeMappings>
+                                    <typeMapping>OffsetDateTime=Instant</typeMapping>
+                                </typeMappings>
+                                <importMappings>
+                                    <importMapping>java.time.OffsetDateTime=java.time.Instant</importMapping>
+                                </importMappings>
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${org.apache.maven.plugins.compiler.version}</version>
+                <configuration>
+                    <source>${maven.compiler.source}</source>
+                    <target>${maven.compiler.target}</target>
+                    <encoding>${project.build.sourceEncoding}</encoding>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.openapitools</groupId>
+                <artifactId>openapi-generator-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <verbose>${openapi.verbose}</verbose>
+                            <inputSpec>${openapi.input.spec}</inputSpec>
+                            <generatorName>${openapi.generator.name}</generatorName>
+                            <library>${openapi.library}</library>
+                            <configOptions>
+                                <hideGenerationTimestamp>true</hideGenerationTimestamp>
+                                <modelPackage>${openapi.package.model}</modelPackage>
+                                <apiPackage>${openapi.package.api}</apiPackage>
+                                <invokerPackage>${openapi.package.invoker}</invokerPackage>
+                                <dateLibrary>${openapi.generate.dateLibrary}</dateLibrary>
+                                <interfaceOnly>${openapi.generate.interfaceOnly}</interfaceOnly>
+                                <sourceFolder>${openapi.generate.sourceFolder}</sourceFolder>
+                                <output>${openapi.generate.output}</output>
+                                <java8>${openapi.generate.java8}</java8>
+                                <delegatePattern>${openapi.generate.delegatePattern}</delegatePattern>
+                                <generateSupportingFiles>${openapi.generate.generateSupportingFiles}</generateSupportingFiles>
+                                <sourceFolder>${openapi.generate.sourceFolder}</sourceFolder>
+                                <output>${openapi.generate.output}</output>
+                                <templateDirectory>${openapi.generate.templateDirectory}</templateDirectory>
+                            </configOptions>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${org.projectlombok.lombok.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <version>${org.springframework.boot.spring-boot-dependencies.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+            <version>${org.springframework.boot.spring-boot-dependencies.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.zaxxer</groupId>
+                    <artifactId>HikariCP</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+
+        <dependency>
+            <groupId>io.swagger</groupId>
+            <artifactId>swagger-annotations</artifactId>
+            <version>1.6.2</version>
+        </dependency>
+
+        <dependency>
+            <groupId>io.springfox</groupId>
+            <artifactId>springfox-swagger2</artifactId>
+            <version>3.0.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                    <artifactId>jackson-annotations</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+            <version>${jackson-version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.openapitools</groupId>
+            <artifactId>jackson-databind-nullable</artifactId>
+            <version>0.2.1</version>
+        </dependency>
+
+
+        <dependency>
+            <groupId>io.springfox</groupId>
+            <artifactId>springfox-swagger-ui</artifactId>
+            <version>3.0.0</version>
+        </dependency>
+
+
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-core</artifactId>
+            <version>${io.swagger.version}</version>
+        </dependency>
+    </dependencies>
+
+</project>

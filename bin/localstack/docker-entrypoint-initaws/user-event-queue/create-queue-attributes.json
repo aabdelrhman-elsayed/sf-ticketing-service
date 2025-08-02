@@ -1,0 +1,5 @@
+{
+  "FifoQueue": "true",
+  "KmsMasterKeyId": "alias/aws/sqs",
+  "RedrivePolicy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:eu-central-1:000000000000:UserEventQueueDLQ.fifo\",\"maxReceiveCount\":\"5\"}"
+}
